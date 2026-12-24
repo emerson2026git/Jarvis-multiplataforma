@@ -20,11 +20,26 @@ Tema padrão **HUD Jarvis ciano** (com **Matrix** e **Padrão** como opções),
   TV Plus, monitoramento do PC e melhorias de atividade ao vivo.
 - **229/229 testes automatizados passando** (`npm test`), sintaxe conferida
   com `npm run check`.
-- **Fase 7 pendente**: instalador pronto para clicar, percepção de voz
-  local (sherpa-onnx), pontes nativas (apps instalados/sintonizar canal na
-  TV, Bluetooth OBD2/CAN no carro), atualização automática e lojas.
-  Ou seja: ainda **não** há instalador final nem validação completa no
-  hardware real de cada plataforma — o que existe é a base testável abaixo.
+- **Fase 7 em andamento**: instalador Windows pronto para clicar
+  configurado (electron-builder + NSIS) com geração automática pelo
+  GitHub Actions e atualização em segundo plano preparada via GitHub
+  Releases. Ainda pendentes: percepção de voz local (sherpa-onnx),
+  pontes nativas (apps instalados/sintonizar canal na TV, Bluetooth
+  OBD2/CAN no carro), assinatura digital do instalador e lojas.
+
+## Instalar no Windows (pronto para clicar)
+
+1. Baixe `Hey-Jarvis-Setup-<versão>.exe` do
+   [Release mais recente](https://github.com/emerson2026git/Jarvis-multiplataforma/releases)
+   deste repositório.
+2. Clique duas vezes e siga o instalador (não pede administrador;
+   cria atalho na área de trabalho e no menu Iniciar, com desinstalador).
+3. **Aviso SmartScreen**: o instalador ainda não tem assinatura digital
+   (certificado é etapa separada, com custo), então o Windows pode dizer
+   "O Windows protegeu o computador". Se você baixou daqui, clique em
+   **Mais informações → Executar assim mesmo**.
+4. O app abre como pílula no topo da tela. Atualizações futuras baixam
+   em segundo plano e avisam quando estiverem prontas para reiniciar.
 
 ## Arquitetura
 
