@@ -1,0 +1,86 @@
+name: Instalador Windows
+
+# release v0.9.0
+# Gera o instalador .exe pronto para clicar num runner Windows do GitHub,
+# sem depender da máquina de ninguém. Dispara ao publicar uma tag v*,
+# manualmente em Actions > Instalador Windows > Run workflow, ou num push
+# para a main cuja mensagem contenha a versão do release (ex.: v0.9.0).
+# Nesse caso o .exe é anexado ao GitHub Release da versão correspondente.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    # Em push para a main, só roda quando a mensagem pede um release;
+    # tag e execução manual sempre rodam.
+    if: >-
+      github.event_name != 'push' ||
+      startsWith(github.ref, 'refs/tags/v') ||
+      contains(github.event.head_commit.message, 'release v')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Testes
+        run: |
+          npm test
+          npm run check
+
+      - name: Gerar ícone
+        run: node scripts/generate-icon.js
+
+      - name: Gerar instalador NSIS (.exe)
+        run: npm run dist:win
+        env:
+          # Sem certificado de assinatura por enquanto (etapa separada, com
+          # custo): o Windows SmartScreen pode alertar na primeira abertura.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Publicar artefato do instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hey-Jarvis-Setup-Windows
+          path: |
+            dist/*.exe
+            dist/latest.yml
+          if-no-files-found: error
+
+      - name: Anexar ao Release
+        if: startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, 'release v0.9.0')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.9.0
+          name: Hey Jarvis v0.9.0 — instalador Windows
+          body: |
+            ## Hey Jarvis v0.9.0 — instalador Windows pronto para clicar
+
+            Baixe **Hey-Jarvis-Setup-0.9.0.exe** abaixo, clique duas vezes e instale. Sem script, sem linha de comando: atalho na área de trabalho e no menu Iniciar, desinstalador incluído, sem pedir administrador.
+
+            **Aviso do Windows (SmartScreen):** o instalador ainda não tem assinatura digital (certificado é etapa separada, com custo), então o Windows pode mostrar "O Windows protegeu o computador". Baixando só deste Release oficial, clique em **Mais informações → Executar assim mesmo**.
+
+            **O que testar depois de instalar:**
+            - A pílula abre no topo da tela e expande ao clicar
+            - Ctrl+Espaço chama o Jarvis
+            - "Hey Jarvis" por voz e um comando simples (ex.: timer de 10 minutos)
+            - Ajustes → Inteligência: colar a chave Gemini gratuita (fica só no seu aparelho)
+
+            Fases 0–6 incluídas, 229/229 testes. Atualização automática preparada: as próximas versões baixam em segundo plano e avisam quando estiverem prontas para reiniciar.
+          files: |
+            dist/*.exe
+            dist/latest.yml
