@@ -158,12 +158,40 @@ function registerHotkey() {
   if (!ok) console.warn(`[jarvis] hotkey ${PUSH_TO_TALK} indisponível (outro app pode estar usando).`);
 }
 
+/**
+ * Atualização em segundo plano (Fase 7): só no app empacotado, via
+ * electron-updater apontando para GitHub Releases do repositório público.
+ * Baixa sozinho e avisa "pronto para reiniciar" pela interface; nunca
+ * instala sem o usuário fechar/reabrir. Sem release publicado, falha em
+ * silêncio no log local — o app funciona normalmente.
+ */
+function setupAutoUpdate() {
+  if (!app.isPackaged) return;
+  try {
+    const { autoUpdater } = require('electron-updater');
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.on('update-downloaded', (info) => {
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('update-ready', { version: info && info.version });
+      }
+    });
+    autoUpdater.on('error', (err) => {
+      console.warn('[jarvis] atualização:', err && err.message ? err.message : 'indisponível');
+    });
+    autoUpdater.checkForUpdates().catch(() => {});
+  } catch (err) {
+    console.warn('[jarvis] atualização indisponível:', err && err.message);
+  }
+}
+
 app.whenReady().then(() => {
   store = createStore(app.getPath('userData'));
   store.load();
   registerIpc();
   createWindow();
   registerHotkey();
+  setupAutoUpdate();
   // Resolução/barra de tarefas mudou: recoloca a pílula na posição escolhida.
   screen.on('display-metrics-changed', () => positionWindow(expanded ? EXPANDED : COLLAPSED));
   app.on('activate', () => { if (!win) createWindow(); });
