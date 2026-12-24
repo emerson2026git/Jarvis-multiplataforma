@@ -3,7 +3,7 @@
 Assistente pessoal de voz **open source e multiplataforma**, em português
 brasileiro, que vive numa **pílula no topo da tela** e expande em painel.
 Princípio do projeto: código aberto, mesma base web em todas as telas —
-PC (Windows/macOS/Linux), celular (PWA), TVs Samsung (Tizen), LG (webOS) e
+PC (Windows/macOS/Linux), celular (Android/PWA), TVs Samsung (Tizen), LG (webOS) e
 Android TV, e central multimídia de carro com Android (Android Auto entra
 de forma limitada, sem substituir o assistente do Google).
 
@@ -18,14 +18,15 @@ Tema padrão **HUD Jarvis ciano** (com **Matrix** e **Padrão** como opções),
   fluxos n8n), celular/TVs/carro com telemetria OBD2 + rede CAN, painéis
   personalizáveis, TV limpa sem propaganda com canais abertos e Samsung
   TV Plus, monitoramento do PC e melhorias de atividade ao vivo.
-- **229/229 testes automatizados passando** (`npm test`), sintaxe conferida
+- **234/234 testes automatizados passando** (`npm test`), sintaxe conferida
   com `npm run check`.
 - **Fase 7 em andamento**: instalador Windows pronto para clicar
-  configurado (electron-builder + NSIS) com geração automática pelo
-  GitHub Actions e atualização em segundo plano preparada via GitHub
-  Releases. Ainda pendentes: percepção de voz local (sherpa-onnx),
-  pontes nativas (apps instalados/sintonizar canal na TV, Bluetooth
-  OBD2/CAN no carro), assinatura digital do instalador e lojas.
+  (electron-builder + NSIS, Release v0.9.0) e APK Android instalável
+  (Capacitor, mesma base web, voz e notificações nativas), ambos com
+  geração automática pelo GitHub Actions. Ainda pendentes: percepção
+  de voz local (sherpa-onnx), pontes nativas (apps instalados/sintonizar
+  canal na TV, Bluetooth OBD2/CAN no carro), assinaturas de loja
+  (Windows/Android) e publicação nas lojas.
 
 ## Instalar no Windows (pronto para clicar)
 
@@ -40,6 +41,22 @@ Tema padrão **HUD Jarvis ciano** (com **Matrix** e **Padrão** como opções),
    **Mais informações → Executar assim mesmo**.
 4. O app abre como pílula no topo da tela. Atualizações futuras baixam
    em segundo plano e avisam quando estiverem prontas para reiniciar.
+
+## Instalar no Android (APK pronto para tocar)
+
+1. Baixe `Hey-Jarvis-Android-<versão>.apk` do
+   [Release mais recente](https://github.com/emerson2026git/Jarvis-multiplataforma/releases)
+   deste repositório, direto no celular.
+2. Toque no arquivo e instale. O Android pede para permitir fontes
+   desconhecidas para o app que baixou — permita só para este download.
+3. **Aviso de assinatura**: o APK de teste é assinado com a chave de
+   debug do CI, não com a assinatura da Play Store (etapa posterior,
+   com conta de desenvolvedor). O Play Protect pode alertar por ser
+   app fora da loja; baixe somente deste Release oficial.
+4. Abra o Hey Jarvis, permita o microfone ao tocar em **Falar** e cole
+   a chave Gemini gratuita em **Ajustes → Inteligência** (fica só no
+   aparelho). Escuta contínua do chamado só com o app aberto: com a
+   tela apagada o Android não deixa app comum ouvir sem parar.
 
 ## Arquitetura
 

@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const SIZE = 512;
+const SIZE = Number(process.argv[2]) || 512;
+const K = SIZE / 512; // escala do desenho (base 512)
 const raw = Buffer.alloc(SIZE * (SIZE * 4 + 1));
 const cx = SIZE / 2, cy = SIZE / 2;
 for (let y = 0; y < SIZE; y++) {
@@ -15,13 +16,13 @@ for (let y = 0; y < SIZE; y++) {
     const i = row + 1 + x * 4;
     const d = Math.hypot(x - cx, y - cy);
     let r = 4, g = 18, b = 28, a = 255; // fundo HUD escuro
-    if (d < 235 && d > 205) { r = 0; g = 229; b = 255; }        // anel externo
-    else if (d <= 205 && d > 195) { r = 0; g = 120; b = 150; }  // anel interno
-    else if (d < 60) { r = 0; g = 229; b = 255; }               // núcleo
-    else if (d < 90 && d >= 60) { r = 0; g = 90; b = 120; }      // halo do núcleo
+    if (d < 235*K && d > 205*K) { r = 0; g = 229; b = 255; }        // anel externo
+    else if (d <= 205*K && d > 195*K) { r = 0; g = 120; b = 150; }  // anel interno
+    else if (d < 60*K) { r = 0; g = 229; b = 255; }               // núcleo
+    else if (d < 90*K && d >= 60*K) { r = 0; g = 90; b = 120; }      // halo do núcleo
     // marcas de mira nos quatro lados
-    if ((Math.abs(x - cx) < 6 && d > 150 && d < 195) ||
-        (Math.abs(y - cy) < 6 && d > 150 && d < 195)) { r = 0; g = 200; b = 230; }
+    if ((Math.abs(x - cx) < 6*K && d > 150*K && d < 195*K) ||
+        (Math.abs(y - cy) < 6*K && d > 150*K && d < 195*K)) { r = 0; g = 200; b = 230; }
     raw[i] = r; raw[i + 1] = g; raw[i + 2] = b; raw[i + 3] = a;
   }
 }
@@ -52,7 +53,7 @@ const png = Buffer.concat([
   chunk('IDAT', zlib.deflateSync(raw, { level: 9 })),
   chunk('IEND', Buffer.alloc(0)),
 ]);
-const out = path.join(__dirname, '..', 'build', 'icon.png');
+const out = process.argv[3] ? path.resolve(process.argv[3]) : path.join(__dirname, '..', 'build', 'icon.png');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, png);
 console.log('Ícone gerado:', out, png.length, 'bytes');

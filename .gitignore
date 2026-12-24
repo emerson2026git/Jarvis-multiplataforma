@@ -33,3 +33,12 @@ Thumbs.db
 
 # Ícone gerado por scripts/generate-icon.js
 build/icon.png
+
+# Android (Capacitor): www/ e o projeto nativo são gerados no build;
+# a fonte da verdade continua em src/ + capacitor.config.json
+www/
+android/
+*.apk
+*.aab
+*.keystore
+*.jks

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.1 — Fase 7: instalador Android (2026-12-24)
+
+- APK Android instalável com Capacitor (MIT) reaproveitando a mesma
+  base web do desktop: interface e modos celular/carro/TV, ícone e nome
+  Hey Jarvis, permissões mínimas (internet, microfone, notificações,
+  localização para o GPS do modo carro).
+- Ponte Android com o mesmo contrato do desktop: estado salvo no
+  aparelho, chave Gemini colada em Ajustes → Inteligência e guardada
+  só no aparelho (fora da sincronização), voz nativa do Android
+  (reconhecimento e fala) e notificações locais de timer/lembrete.
+- Workflow do GitHub Actions (`.github/workflows/android-installer.yml`)
+  roda os testes, monta a base web, gera o APK e anexa ao Release.
+- Aviso honesto: APK de teste assinado com a chave de debug do CI —
+  instala direto permitindo fontes desconhecidas; Play Store é etapa
+  posterior, com conta de desenvolvedor e assinatura própria. Escuta
+  contínua do chamado só com o app aberto. 234/234 testes.
+
 ## 0.9.0 — Fase 7: instalador Windows (2026-12-24)
 
 - Instalador Windows pronto para clicar (electron-builder + NSIS, x64):

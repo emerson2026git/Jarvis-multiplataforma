@@ -866,13 +866,14 @@ function settingsHtml() {
     body = `<p>Cérebro: <b>IA na nuvem</b>. Comando local conhecido executa aqui no aparelho; pergunta livre vai para a nuvem.</p>
             <p>Provedor</p><select id="set-aiProvider">${presets.map((preset) =>
               `<option value="${preset.id}" ${presetId === preset.id ? 'selected' : ''}>${esc(preset.label)}</option>`).join('')}</select>
-            <p>Status da chave: ${cloudStatus.aiKeyConfigured ? 'configurada ✔' : 'não configurada — defina GEMINI_API_KEY (ou HEY_JARVIS_AI_API_KEY) no ambiente; chave grátis em aistudio.google.com → API Keys'}</p>
+            <p>Status da chave: ${cloudStatus.aiKeyConfigured ? 'configurada ✔' : cloudStatus.android ? 'não configurada — cole a chave grátis do AI Studio abaixo (aistudio.google.com → API Keys); ela fica só neste aparelho' : 'não configurada — defina GEMINI_API_KEY (ou HEY_JARVIS_AI_API_KEY) no ambiente; chave grátis em aistudio.google.com → API Keys'}</p>
+            ${cloudStatus.android ? '<p>Chave de IA (fica só neste aparelho, fora da sincronização)</p><input type="password" id="set-aiKeyAndroid" autocomplete="off" placeholder="Cole a chave e toque fora do campo para salvar">' : ''}
             <p>Modelo</p><select id="set-aiModel">${models.map(([id, label]) =>
               `<option value="${esc(id)}" ${s.aiModel === id ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select>
             <p>Endpoint (vazio = padrão do provedor escolhido)</p><input type="text" id="set-aiBaseUrl" value="${esc(s.aiBaseUrl)}" placeholder="padrão do provedor">
             <p>O que o Jarvis sabe de você (um fato por linha; entra na conversa com a nuvem)</p>
             <textarea id="set-userMemory" rows="4" placeholder="Ex.: gosto de sertanejo raiz">${esc(s.userMemory)}</textarea>
-            <p class="muted">A chave nunca é digitada nem guardada aqui dentro do app: ela fica na variável de ambiente do seu computador. Perguntas livres têm custo por uso no provedor; comandos locais não custam nada.</p>`;
+            <p class="muted">${cloudStatus.android ? 'A chave fica guardada só neste aparelho e nunca entra no código, no chat ou na sincronização.' : 'A chave nunca é digitada nem guardada aqui dentro do app: ela fica na variável de ambiente do seu computador.'} Perguntas livres têm custo por uso no provedor; comandos locais não custam nada.</p>`;
   } else if (settingsMenu === 'Integrações') {
     body = integrationsHtml(s);
   } else if (settingsMenu === 'Sincronização') {
@@ -1238,6 +1239,13 @@ function bindView() {
     await persist(); render();
   };
   bindText('set-aiBaseUrl', 'aiBaseUrl');
+  const aiKeyAndroidEl = document.getElementById('set-aiKeyAndroid');
+  if (aiKeyAndroidEl && window.jarvis.setAiKey) aiKeyAndroidEl.onchange = async () => {
+    cloudStatus = { ...cloudStatus, ...(await window.jarvis.setAiKey(aiKeyAndroidEl.value)) };
+    aiKeyAndroidEl.value = '';
+    say(cloudStatus.aiKeyConfigured ? 'Chave salva neste aparelho.' : 'Chave removida deste aparelho.');
+    render();
+  };
   bindText('set-userMemory', 'userMemory');
   const weatherCityEl = document.getElementById('set-weatherCity');
   if (weatherCityEl) weatherCityEl.onchange = async () => {
