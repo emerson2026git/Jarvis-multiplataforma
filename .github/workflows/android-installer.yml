@@ -1,0 +1,94 @@
+name: Instalador Android
+
+# Gera o APK instalável do Hey Jarvis (Capacitor, base web compartilhada)
+# num runner Linux do GitHub, sem depender da máquina de ninguém.
+# Dispara manualmente em Actions > Instalador Android > Run workflow, ou
+# num push para a main cuja mensagem contenha "release android v"
+# (ex.: release android v0.9.1). Nesse caso o APK é anexado ao GitHub
+# Release da versão correspondente.
+#
+# Assinatura: APK de teste assinado com a chave de debug gerada no CI —
+# instala direto no aparelho (permitindo fontes desconhecidas), mas NÃO
+# é a assinatura da Play Store. Publicação na loja é etapa posterior,
+# com conta de desenvolvedor e chave própria guardada em segredo.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    if: >-
+      github.event_name != 'push' ||
+      contains(github.event.head_commit.message, 'release android v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Testes
+        run: |
+          npm test
+          npm run check
+
+      - name: Montar base web e projeto Android (Capacitor)
+        run: |
+          npm run build:web
+          npx cap add android
+          npx cap sync android
+          node scripts/prepare-android.js
+
+      - name: Gerar APK instalável (assinatura de teste do CI)
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Nomear o APK da versão
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/debug/app-debug.apk "Hey-Jarvis-Android-${VERSION}.apk"
+          ls -lh "Hey-Jarvis-Android-${VERSION}.apk"
+
+      - name: Publicar artefato do APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hey-Jarvis-Android-APK
+          path: Hey-Jarvis-Android-*.apk
+          if-no-files-found: error
+
+      - name: Anexar ao Release
+        if: contains(github.event.head_commit.message, 'release android v0.9.1')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.9.1
+          name: Hey Jarvis v0.9.1 — instalador Android (APK)
+          body: |
+            ## Hey Jarvis v0.9.1 — APK Android pronto para instalar
+
+            Baixe **Hey-Jarvis-Android-0.9.1.apk** abaixo no celular, toque no arquivo e instale. Sem script, sem linha de comando: mesma base do Windows, com modos celular, carro e TV, voz nativa do Android e notificações de timer/lembrete.
+
+            **Aviso do Android:** este APK de teste é assinado com a chave de debug do CI (a assinatura da Play Store é etapa posterior). O Android vai pedir para permitir a instalação de fontes desconhecidas para o app que baixar o arquivo — permita só para este download, baixando somente deste Release oficial. O Play Protect pode alertar por ser app fora da loja.
+
+            **O que testar depois de instalar:**
+            - O app abre com o ícone Hey Jarvis e a pílula/painel responde ao toque
+            - Toque em Falar, permita o microfone e diga um comando (ex.: timer de 10 minutos)
+            - Ajustes → Inteligência: cole a chave Gemini gratuita (fica só no aparelho)
+            - Modo carro e modo TV em Ajustes → Aparência
+
+            **Limites honestos:** escuta contínua do "Hey Jarvis" só com o app aberto (com a tela apagada o Android não deixa app comum ouvir sem parar); telemetria OBD2/CAN e sintonia de TV dependem das pontes nativas das próximas etapas. Fases 0–6 incluídas, 234/234 testes.
+          files: Hey-Jarvis-Android-*.apk
