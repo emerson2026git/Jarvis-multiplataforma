@@ -30,3 +30,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Ícone gerado por scripts/generate-icon.js
+build/icon.png
