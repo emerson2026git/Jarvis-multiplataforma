@@ -1,0 +1,32 @@
+# Dependências e builds
+node_modules/
+dist/
+out/
+release/
+*.exe
+*.dmg
+*.AppImage
+
+# Chaves e segredos — nunca commitar
+.env
+.env.*
+!.env.example
+config.local.json
+*.key
+*.pem
+credentials*.json
+token*.json
+
+# Dados locais do app e do usuário
+state.json
+*.tmp
+hey-jarvis-log*.txt
+*.log
+logs/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

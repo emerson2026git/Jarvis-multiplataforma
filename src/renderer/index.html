@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob:; connect-src https:">
+  <title>Hey Jarvis</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-hud">
+  <!-- Abertura (base do launcher da Fase 7): etapas visíveis e log
+       local exportável se algo falhar — sem erro seco. -->
+  <div id="boot" role="status" aria-live="polite">
+    <div id="boot-card">
+      <b>Hey Jarvis</b>
+      <div id="boot-steps">Abrindo…</div>
+      <p id="boot-note" class="muted"></p>
+      <p>
+        <button id="boot-retry" type="button" hidden>Tentar de novo</button>
+        <button id="boot-export" type="button">Exportar log de abertura</button>
+      </p>
+    </div>
+  </div>
+
+  <div id="pill" title="Clique para abrir/fechar">
+    <div id="face">◡‿◡</div>
+    <div id="pill-text">
+      <b id="pill-title">Hey Jarvis</b>
+      <span id="status">Toque para abrir · Ctrl+Espaço para falar</span>
+    </div>
+    <div id="bars">▂▄▆▄▂</div>
+  </div>
+
+  <section id="panel" hidden>
+    <nav id="tabs"></nav>
+    <div id="view"></div>
+    <div class="card" id="command-card">
+      <div class="row"><b>Comando</b>
+        <span>
+          <button id="mic" type="button">🎙 Falar</button>
+          <button id="wake" type="button" aria-pressed="false">👂 Escutar “Hey Jarvis”</button>
+        </span>
+      </div>
+      <p class="muted" id="voice-note"></p>
+      <p class="muted">Ex.: “como está o clima?”, “toca sertanejo”, “dispara o fluxo briefing”, “manda no WhatsApp para o João dizendo que chego às quinze”, “o que tenho na agenda?”</p>
+      <input id="cmd" type="text" placeholder="Hey Jarvis, ..." autocomplete="off">
+      <div id="activity" aria-live="polite"></div>
+      <div id="log" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div id="immersive" hidden>
+    <div id="immersive-clock">--:--</div>
+    <div id="immersive-date"></div>
+    <div id="immersive-next"></div>
+    <button id="immersive-exit" type="button">Sair do modo imersivo (Esc)</button>
+  </div>
+
+  <!-- TV clean: relógio, clima, próxima tarefa e grade de apps
+       favoritos, sem propaganda. Quem monta é src/core/tv.js. -->
+  <div id="tv-home" hidden></div>
+
+  <!-- Fase 6: modo carro (painéis clássico/mapa/esportivo/telemetria,
+       mostradores analógicos + telemetria OBD2/CAN, voz primeiro) -->
+  <div id="car-home" hidden>
+    <div id="car-alert" role="alert" hidden></div>
+    <div id="car-panel"></div>
+    <div id="car-source" class="muted"></div>
+    <nav id="car-actions">
+      <button type="button" data-car-action="speak">🎙 Falar</button>
+      <button type="button" data-car-action="scan">🔍 Varredura</button>
+      <button type="button" data-car-action="music">🎵 Música</button>
+      <button type="button" data-car-action="panel">☰ Painel</button>
+    </nav>
+    <div id="car-note" class="muted"></div>
+  </div>
+
+  <script src="../core/activity.js"></script>
+  <script src="../core/platform.js"></script>
+  <script src="../core/sync.js"></script>
+  <script src="../core/car.js"></script>
+  <script src="../core/tv.js"></script>
+  <script src="../core/monitor.js"></script>
+  <script src="../core/intents.js"></script>
+  <script src="../core/position.js"></script>
+  <script src="../core/productivity.js"></script>
+  <script src="../core/voice.js"></script>
+  <script src="../core/cloud-provider.js"></script>
+  <script src="../core/media.js"></script>
+  <script src="../core/integrations.js"></script>
+  <script src="voice.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
