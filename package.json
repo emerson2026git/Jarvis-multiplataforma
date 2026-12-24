@@ -1,20 +1,52 @@
 {
   "build": {
     "appId": "br.pessoal.heyjarvis",
+    "productName": "Hey Jarvis",
+    "copyright": "Copyright © 2026 Emerson Souza Ferreira",
     "files": [
       "src/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE"
     ],
-    "nsis": {
-      "allowToChangeInstallationDirectory": true,
-      "oneClick": false
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
     },
-    "productName": "Hey Jarvis",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "emerson2026git",
+        "repo": "Jarvis-multiplataforma",
+        "releaseType": "release"
+      }
+    ],
     "win": {
-      "target": "nsis"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "Hey-Jarvis-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hey Jarvis",
+      "uninstallDisplayName": "Hey Jarvis",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "language": "1046"
     }
   },
-  "description": "Hey Jarvis — assistente pessoal de voz open source e multiplataforma (PC, celular, TVs Samsung/LG/Android TV e carro com central Android). Fase 6: sincronização na nuvem, PWA, modo TV e modo carro com telemetria completa OBD2 + rede CAN.",
+  "description": "Hey Jarvis — assistente pessoal de voz open source e multiplataforma (PC, celular, TVs Samsung/LG/Android TV e carro com central Android). Fase 7: instalador Windows pronto para clicar.",
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.0.0"
@@ -25,11 +57,15 @@
   "scripts": {
     "check": "node --check src/main/main.js && node --check src/main/preload.js && node --check src/main/store.js && node --check src/main/system.js && node --check src/core/intents.js && node --check src/core/productivity.js && node --check src/core/voice.js && node --check src/core/position.js && node --check src/core/brain.js && node --check src/core/cloud-provider.js && node --check src/core/gemini-tts.js && node --check src/core/media.js && node --check src/core/integrations.js && node --check src/renderer/voice.js && node --check src/renderer/renderer.js && node --check src/core/activity.js && node --check src/core/platform.js && node --check src/core/sync.js && node --check src/core/car.js && node --check src/core/tv.js && node --check src/core/monitor.js && node --check src/renderer/sw.js",
     "dev": "electron . --enable-logging",
-    "dist:win": "electron-builder --win",
+    "dist:win": "electron-builder --win nsis --x64",
     "start": "electron .",
-    "test": "node --test"
+    "test": "node --test",
+    "pack:win": "electron-builder --win dir --x64"
   },
-  "version": "0.8.7",
+  "version": "0.9.0",
   "license": "MIT",
-  "author": "Emerson Souza Ferreira"
+  "author": "Emerson Souza Ferreira",
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  }
 }
