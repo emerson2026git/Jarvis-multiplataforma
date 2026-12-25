@@ -1,0 +1,3 @@
+{
+  "install": "node -e \"const v=parseInt(process.versions.node,10);console.log('Node '+process.version);if(v<22)console.warn('Aviso: Capacitor 8 exige Node 22 ou maior; comandos cap podem falhar nesta versao.')\" && npm install --no-audit --no-fund"
+}
